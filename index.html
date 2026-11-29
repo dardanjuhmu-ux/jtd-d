@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unser Jahrestags-Quiz</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+      color: #3f1d2b;
+      padding: 20px;
+    }
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 40px rgba(190, 24, 93, 0.12);
+      text-align: center;
+    }
+    .progress {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #be185d;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1, h2 {
+      margin: 0 0 16px;
+      line-height: 1.3;
+    }
+    h1 { font-size: 1.65rem; }
+    h2 { font-size: 1.35rem; }
+    p {
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .option-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #fbcfe8;
+      border-radius: 14px;
+      background: #fff;
+      color: #3f1d2b;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: #fdf2f8;
+      border-color: #f472b6;
+    }
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+    .note {
+      min-height: 24px;
+      font-size: 0.95rem;
+      color: #831843;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+    .primary-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #db2777;
+      color: #fff;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .primary-btn:hover {
+      background: #be185d;
+      transform: scale(1.02);
+    }
+    .hidden { display: none; }
+    .reward-box {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #fdf2f8;
+      border: 1px dashed #f472b6;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Startseite -->
+    <section id="startScreen">
+      <h1>Bereit für unser Quiz?</h1>
+      <p>4 kurze Fragen, bevor es zur Überraschung geht.</p>
+      <button class="primary-btn" id="startBtn">Los geht's</button>
+    </section>
+
+    <!-- Quiz-Bereich -->
+    <section id="quizScreen" class="hidden">
+      <div class="progress" id="progressText">Frage 1 von 4</div>
+      <h2 id="questionText"></h2>
+      <div class="options" id="optionsContainer"></div>
+      <div class="note" id="noteText"></div>
+      <button class="primary-btn hidden" id="nextBtn">Weiter</button>
+    </section>
+
+    <!-- Jahrestags-Abschlussseite -->
+    <section id="resultScreen" class="hidden">
+      <div class="progress" id="scoreText"></div>
+      <h1>Alles Gute zum Jahrestag!</h1>
+      <p id="resultMessage"></p>
+      <div class="reward-box">
+        <strong>Unsere Überraschung am Donnerstag:</strong><br /><br />
+        Am Donnerstag gehen wir <strong>Porzellan bemalen</strong>!
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "Gegen was läufst du am liebsten dagegen?",
+        options: [
+          "a) Mülleimer",
+          "b) Pfosten",
+          "c) Tür"
+        ],
+        correct: 0,
+        note: "Immer Augen auf der Straße haben"
+      },
+      {
+        question: "Welchen Film werden wir nie anschauen?",
+        options: [
+          "a) Scream",
+          "b) Interstellar",
+          "c) Inception",
+          "d) Spider-man"
+        ],
+        correct: 1,
+        note: "Vielleicht in 10 Jahren"
+      },
+      {
+        question: "Was überstimuliert dich?",
+        options: [
+          "a) Ich",
+          "b) Musik am Morgen",
+          "c) vor dir tanzen"
+        ],
+        allCorrect: true,
+        note: "Das wäre die komplette Überstimulation"
+      },
+      {
+        question: "Wofür werden wir ewig brauchen?",
+        options: [
+          "a) Bis wir eine Uhrzeit ausmachen",
+          "b) Nachricht beantworten",
+          "c) Gemälde fertig machen",
+          "d) Bis wir uns treffen"
+        ],
+        correct: 2,
+        note: "Ich hab was, wo wir am selben Tag fertig werden"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const startBtn = document.getElementById("startBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressText = document.getElementById("progressText");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const noteText = document.getElementById("noteText");
+
+    startBtn.addEventListener("click", () => {
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      progressText.textContent = `Frage ${currentIndex + 1} von ${questions.length}`;
+      questionText.textContent = q.question;
+      noteText.textContent = "";
+      nextBtn.classList.add("hidden");
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((optionText, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optionText;
+        btn.addEventListener("click", () => handleAnswer(index, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIndex, clickedBtn) {
+      const q = questions[currentIndex];
+      const allButtons = optionsContainer.querySelectorAll(".option-btn");
+
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.allCorrect || idx === q.correct) {
+          btn.classList.add("correct");
+        }
+      });
+
+      const isRight = q.allCorrect || selectedIndex === q.correct;
+      if (isRight) {
+        score++;
+      } else {
+        clickedBtn.classList.add("wrong");
+      }
+
+      noteText.textContent = q.note;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "Überraschung öffnen" : "Nächste Frage";
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    function finishQuiz() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      document.getElementById("scoreText").textContent = `${score} von ${questions.length} richtig`;
+      document.getElementById("resultMessage").textContent =
+        "Ich freue mich auf unser nächstes Jahr zusammen!";
+    }
+  </script>
+</body>
+</html>
